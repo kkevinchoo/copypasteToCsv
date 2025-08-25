@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pegar de Excel a CSV</title>
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;padding:2rem;background:#f4f7f9;color:#333;display:flex;flex-direction:column;align-items:center}
+    h1{color:#005a9c}
+    .container{display:flex;gap:2rem;width:100%;max-width:1200px}
+    .box{flex:1;display:flex;flex-direction:column}
+    textarea{width:100%;height:300px;padding:.75rem;border:2px dashed #ccc;border-radius:8px;font-family:"Courier New",Courier,monospace;font-size:14px;transition:border-color .3s;resize:vertical}
+    textarea:focus{outline:none;border-color:#007bff}
+    #pasteArea::placeholder{color:#999;text-align:center;padding-top:calc(150px - 1em)}
+    label{font-weight:bold;margin-bottom:.5rem;font-size:1.2rem}
+    button{margin-top:1rem;padding:.75rem 1.5rem;border:none;background:#007bff;color:#fff;border-radius:5px;cursor:pointer;font-size:1rem;transition:background-color .3s;align-self:flex-start}
+    button:hover{background:#0056b3}
+  </style>
+</head>
+<body>
+  <h1>📋 Convertidor de Excel a CSV</h1>
+  <p>Copia un rango de celdas de Excel y pégalo en el área de la izquierda.</p>
+  <div class="container">
+    <div class="box">
+      <label for="pasteArea">Pega tu tabla de Excel aquí:</label>
+      <textarea id="pasteArea" placeholder="Esperando datos..."></textarea>
+    </div>
+    <div class="box">
+      <label for="csvOutput">Resultado en CSV:</label>
+      <textarea id="csvOutput" readonly></textarea>
+      <button id="copyButton">Copiar CSV</button>
+    </div>
+  </div>
+  <script>
+    const pasteArea=document.getElementById('pasteArea'),
+          csvOutput=document.getElementById('csvOutput'),
+          copyButton=document.getElementById('copyButton');
+
+    pasteArea.addEventListener('paste',e=>{
+      e.preventDefault();
+      const t=(e.clipboardData||window.clipboardData).getData('text/plain');
+      if(t){pasteArea.value=t;csvOutput.value=convertToCSV(t);}
+    });
+
+    function convertToCSV(txt){
+      return txt.trim().split('\n').map(r=>{
+        return r.split('\t').map(c=>{
+          return (c.includes(',')||c.includes('"'))?`"${c.replace(/"/g,'""')}"`:c;
+        }).join(',');
+      }).join('\n');
+    }
+
+    copyButton.addEventListener('click',()=>{
+      if(csvOutput.value){
+        navigator.clipboard.writeText(csvOutput.value)
+          .then(()=>alert('¡CSV copiado al portapapeles!'))
+          .catch(err=>alert('Error al copiar el texto: ',err));
+      } else alert('No hay nada que copiar.');
+    });
+  </script>
+</body>
+</html>
